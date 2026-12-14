@@ -123,10 +123,30 @@ textarea.in{height:84px;padding:10px 12px;resize:vertical}.in[type=file]{padding
 @media(max-width:900px){#app{grid-template-columns:minmax(0,1fr)}#app{padding:10px;gap:10px}#sb{position:fixed;top:10px;left:-290px;width:260px;height:calc(100vh - 20px);z-index:45;transition:left .25s}#sb.on{left:10px}#sb.on>.blk{box-shadow:0 10px 40px rgba(0,0,0,.12)}#top{top:10px;box-shadow:0 0 0 10px var(--bg)}#wrap{min-height:calc(100vh - 20px)}.mob{display:inline-grid!important}main{padding:4px 0}#top{padding:0 12px 0 14px}.fg{grid-template-columns:minmax(0,1fr)}.fg .s2{grid-column:auto}.srch input{width:120px}#unid{display:none}}
 @media(max-width:600px){table{font-size:12.5px}}
 </style>
+<style>
+#login{position:fixed;inset:0;z-index:90;background:var(--bg);padding:16px;display:none;grid-template-rows:1fr auto;gap:16px;overflow:auto}#login.on{display:grid}
+.lgw{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;min-height:0}
+.lgl{background:var(--ac);border-color:var(--ac);color:#fff;display:flex;flex-direction:column;justify-content:space-between;padding:48px;animation:up .4s ease}
+.lgl .lg{width:min(420px,100%)}.lgl p{margin:0;font-size:15px;opacity:.85;max-width:380px}.lgl h2{font-size:clamp(26px,3vw,40px);font-weight:300;line-height:1.15;margin:0 0 12px;letter-spacing:.01em}
+.lgr{display:grid;place-items:center;padding:40px 24px;animation:up .5s ease}.lgr form{width:min(380px,100%);display:grid;gap:16px}
+.lgr h3{margin:0;font-size:22px;font-weight:600;text-transform:uppercase;letter-spacing:.08em}.lgr .btn{height:48px;width:100%}
+.pw{position:relative}.pw .in{padding-right:46px}.pw button{position:absolute;right:6px;bottom:4px;border:0;background:none;width:34px;height:34px;display:grid;place-items:center;cursor:pointer;color:var(--mut)}
+.lerr{color:var(--bad);font-size:13px;min-height:18px}.lk{background:none;border:0;color:var(--ac);cursor:pointer;font-size:13px;padding:0;justify-self:end}
+.demo{font-size:12px;color:var(--mut);background:var(--acs);border-radius:var(--rs);padding:10px 12px}
+@media(max-width:900px){#login{padding:10px;gap:10px}.lgw{grid-template-columns:minmax(0,1fr);gap:10px}.lgl{padding:28px}.lgl .lg{width:240px}.lgl h2,.lgl p{display:none}}
+</style>
+<div id="login"><div class="lgw"><div class="lgl blk"><div class="lg"></div><div><h2>Gestão completa da imobiliária em um só painel.</h2><p>Financeiro, locações, repasses, cobranças e comercial integrados.</p></div></div>
+<div class="lgr blk"><form id="lf" autocomplete="on"><div><h3>Entrar</h3><small class="mu">Acesse com seu e-mail e senha</small></div>
+<label class="f">E-mail<input class="in" type="email" id="le" autocomplete="username" required></label>
+<label class="f pw">Senha<input class="in" type="password" id="lp" autocomplete="current-password" required><button type="button" data-a="pwv" aria-label="Mostrar senha"></button></label>
+<button type="button" class="lk" data-a="esq">Esqueci minha senha</button><div class="lerr" id="lerr"></div>
+<button class="btn" type="submit">Entrar</button>
+<div class="demo">Demonstração: use ana@portelaimoveis.com.br e a senha portela123. Todos os colaboradores de exemplo usam a mesma senha.</div></form></div></div>
+<footer class="blk">SISTEMA GESTOR | TECNOLOGIA FORMASTUDIO</footer></div>
 <div id="ov"></div><div id="pop"></div><div id="toast"></div>
 <script>
 {
-const LS='portela_erp_v1';
+const LS='portela_erp_v1',SS=LS+'_sess';let sess=null;try{sess=localStorage.getItem(SS)}catch(e){}
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const R=v=>(+v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
@@ -518,7 +538,7 @@ const A={
  selOpen:e=>{curSel=e;const op=SO[e.dataset.f]||[];popAt(e,op.map(([v,l])=>`<div class="po${String(v)===e.dataset.v?' on':''}" data-a="selPick" data-v="${esc(v)}">${esc(l)}</div>`).join(''))},
  selPick:e=>{if(curSel){curSel.dataset.v=e.dataset.v;curSel.textContent=e.textContent}pop.classList.remove('on')},
  bell:e=>{const n=notifs();popAt(e,`<div style="padding:8px 10px 4px" class="ct">Notificações · ${n.length}</div>`+(n.map(x=>`<div class="po">${alRow(x)}</div>`).join('')||'<div class="po mu">Nenhuma notificação</div>'),360);pop.style.left=Math.max(10,e.getBoundingClientRect().right-360)+'px'},
- user:e=>{popAt(e,`<div style="padding:8px 10px 4px" class="ct">Entrar como</div>`+D.equipe.map(u=>`<div class="po${u.id===D.user?' on':''}" data-a="as" data-id="${u.id}">${esc(u.nome)} <span class="mu">· ${esc(u.perfil)}</span></div>`).join(''))},
+ user:e=>{popAt(e,`<div style="padding:8px 10px 4px" class="ct">Entrar como</div>`+D.equipe.map(u=>`<div class="po${u.id===D.user?' on':''}" data-a="as" data-id="${u.id}">${esc(u.nome)} <span class="mu">· ${esc(u.perfil)}</span></div>`).join('')+`<div class="po" data-a="sair" style="border-top:1px solid var(--ln);margin-top:4px;color:var(--bad);display:flex;gap:8px;align-items:center">${ic('rev',15)} Sair do sistema</div>`)},
  as:e=>{D.user=e.dataset.id;pop.classList.remove('on');log('Acesso','Configurações','Sessão iniciada como '+me().nome);rr();toast('Acesso simulado como '+me().nome+' ('+me().perfil+')')},
  new:e=>{const k=e.dataset.k,pre={};if(k==='pessoas')pre.tipo=e.dataset.tp||'Proprietário';if(k==='lanc'){pre.tp=e.dataset.tp||'S';pre.cat=pre.tp==='E'?'Outras receitas':'Outras despesas';pre.st='previsto';pre.nat='empresa';pre.comp=TD;pre.venc=TD;pre.conta='c1';pre.cc='Administrativo';pre.rec='Não'}
   if(k==='contratos'){pre.st='Ativo';pre.ini=TD;pre.fim=addM(TD,30);pre.base=TD;pre.venc=10;pre.indice='IGP-M';pre.multa=D.par.multa;pre.taxa=8;pre.gar='Fiador';pre.cod='LOC-'+pad(D.contratos.length+1).padStart(3,'0')}
@@ -577,7 +597,15 @@ document.addEventListener('change',e=>{const t=e.target,c=t.dataset.c;if(!c)retu
 document.addEventListener('input',e=>{const t=e.target,i=t.dataset.i;if(i==='q'){V.q=t.value;const p=t.selectionStart;render();const n=$('#q');if(n){n.focus();n.setSelectionRange(p,p)}}
  if(i==='conc'){const d=rnd(+t.value-+t.dataset.s),o=$('#cc_'+t.dataset.id);o.innerHTML=t.value===''?'Aguardando extrato':Math.abs(d)<.01?'<span class="up">Conciliado</span>':`<span class="dn">Diferença de ${R(d)}</span>`}
  if(i==='pct'){$('#nv').textContent=R(+t.dataset.v*(1+(+t.value||0)/100))}});
-render();
+const lgEl=$('#login');$('#login .lg').innerHTML=$('.brand').innerHTML;
+function showLogin(){lgEl.classList.add('on');$('#app').style.display='none';$('[data-a=pwv]').innerHTML=ic('eye',18);setTimeout(()=>{try{$('#le').focus()}catch(e){}},50)}
+$('#lf').addEventListener('submit',e=>{e.preventDefault();const em=$('#le').value.trim().toLowerCase(),pw=$('#lp').value,u=D.equipe.find(x=>(x.email||'').toLowerCase()===em);
+ if(!u||pw!=='portela123'){$('#lerr').textContent='E-mail ou senha incorretos.';return}if(u.ativo==='Não'){$('#lerr').textContent='Usuário inativo. Fale com o administrador.';return}
+ D.user=u.id;sess=u.id;try{localStorage.setItem(SS,u.id)}catch(e){}log('Login','Acesso',u.nome+' entrou no sistema');save();$('#lerr').textContent='';$('#lp').value='';lgEl.classList.remove('on');$('#app').style.display='';V.v='dash';render()});
+A.pwv=()=>{const p=$('#lp');p.type=p.type==='password'?'text':'password'};
+A.esq=()=>toast('Na versão com Firebase, o link de redefinição chega por e-mail.');
+A.sair=()=>{pop.classList.remove('on');log('Logout','Acesso',me().nome+' saiu do sistema');save();sess=null;try{localStorage.removeItem(SS)}catch(e){}showLogin()};
+if(sess&&D.equipe.some(e=>e.id===sess)){D.user=sess;render()}else{render();showLogin()}
 }
 </script>
 </body>
