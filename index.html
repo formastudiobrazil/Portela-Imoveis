@@ -26,9 +26,16 @@ button,input,textarea{font:inherit;color:inherit}
 #wrap{display:flex;flex-direction:column;gap:16px;min-height:calc(100vh - 32px)}
 #top{height:68px;display:flex;align-items:center;gap:10px;padding:0 20px 0 26px;position:sticky;top:16px;z-index:20;box-shadow:0 0 0 16px var(--bg)}
 #top .tt{font-size:11.5px;letter-spacing:.16em;font-weight:600;color:var(--mut);text-transform:uppercase;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-main{padding:8px 4px;flex:1;width:100%;max-width:1500px;animation:up .3s ease}
+main{padding:8px 4px;flex:1;width:100%;max-width:1500px;animation:fd .3s ease}
 footer{padding:18px 24px;font-size:11px;letter-spacing:.18em;color:var(--mut);text-align:center;font-weight:500}
 .ic{flex:none}
+@keyframes fd{from{opacity:0}}@keyframes gy{from{transform:scaleY(0)}}@keyframes gx{from{transform:scaleX(0)}}@keyframes dr{to{stroke-dashoffset:0}}@keyframes sp{from{opacity:0;transform:rotate(-120deg) scale(.8)}}@keyframes pp{from{opacity:0;transform:scale(0)}}@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.97)}}@keyframes pl{0%,100%{box-shadow:0 0 0 0 rgba(207,68,56,.45)}60%{box-shadow:0 0 0 7px rgba(207,68,56,0)}}
+.an{animation:up .5s cubic-bezier(.2,.7,.2,1) both}tr.an{animation:fd .4s ease both}
+.ch rect{transform-box:fill-box;transform-origin:bottom;animation:gy .8s cubic-bezier(.2,.7,.2,1) both}.ch polyline{stroke-dasharray:1;stroke-dashoffset:1;animation:dr 1.1s .25s cubic-bezier(.4,0,.2,1) forwards}.ch path{animation:fd 1s .5s both}.ch circle{transform-box:fill-box;transform-origin:center;animation:pp .35s cubic-bezier(.2,.9,.3,1.4) both}
+.dnt{animation:sp 1s cubic-bezier(.2,.7,.2,1) both}.bar i{transform-origin:left;animation:gx 1s .2s cubic-bezier(.2,.7,.2,1) both}
+.k,.card,.lc,.btn,.ib,.flt,.chip{transition:transform .2s,box-shadow .2s,border-color .2s,background .2s,color .2s}.k:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(31,29,27,.07)}
+.btn:active,.ib:active,.flt:active{transform:scale(.96)}.nv{transition:background .18s,color .18s,padding .2s}.nv:hover{padding-left:16px}
+.cnt{animation:pl 2.2s infinite}.md{animation:pop .3s cubic-bezier(.2,.8,.2,1)!important}#ov.on{animation:fd .2s}
 #pa{display:none}
 .pv{background:#EEEBE7;border-radius:var(--r);padding:16px;overflow:auto;max-height:70vh}.pv .pg{zoom:.72;margin:0 auto 20px;box-shadow:0 10px 30px rgba(0,0,0,.1)}
 .pg{width:210mm;min-height:297mm;background:#fff;color:#1f1d1b;padding:14mm 16mm;font:10.5pt/1.55 Poppins,sans-serif;display:flex;flex-direction:column;gap:6mm}
@@ -325,7 +332,7 @@ const SPEC={
 /* ---------- UI base ---------- */
 const ov=$('#ov'),pop=$('#pop');
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2800)}
-function modal(t,b,f='',w){ov.innerHTML=`<div class="md${w?' w':''}"><div class="mh"><h3>${t}</h3><button class="ib" data-a="close" aria-label="Fechar">${ic('x',16)}</button></div><div class="mb">${b}</div>${f?`<div class="mf">${f}</div>`:''}</div>`;ov.classList.add('on')}
+function modal(t,b,f='',w){ov.innerHTML=`<div class="md${w?' w':''}"><div class="mh"><h3>${t}</h3><button class="ib" data-a="close" aria-label="Fechar">${ic('x',16)}</button></div><div class="mb">${b}</div>${f?`<div class="mf">${f}</div>`:''}</div>`;ov.classList.add('on');anim(ov)}
 const close=()=>{ov.classList.remove('on');ov.innerHTML='';pop.classList.remove('on')};
 function ask(msg,fn,lbl='Confirmar'){pend=fn;modal('Confirmação',`<p style="margin:0">${msg}</p>`,`<button class="btn g" data-a="close">Cancelar</button><button class="btn" data-a="ok">${lbl}</button>`)}
 function fld([k,l,t,o,sp],v){const c=sp?' s2':'';v=v??'';
@@ -356,13 +363,13 @@ function cBars(ms,a,b,la,lb){const W=600,H=230,p=58,max=Math.max(...a,...b,1)*1.
  return`<svg viewBox="0 0 ${W} ${H}" class="ch">${s}</svg><div class="lg"><span><i style="background:#3886BE"></i>${la}</span><span><i style="background:#CFC9C2"></i>${lb}</span></div>`}
 function cLine(ms,v,lbl,fmt=kf){const W=600,H=230,p=58,mn=Math.min(0,...v),max=Math.max(...v,1)*1.12,rg=max-mn,bw=(W-p-44)/(ms.length-1);
  const pt=v.map((x,i)=>[p+10+i*bw,H-28-(x-mn)/rg*(H-50)]);let s=gridY(W,H,max,p);
- s+=`<path d="M${pt[0][0]},${H-28} L${pt.map(q=>q.join(',')).join(' L')} L${pt[pt.length-1][0]},${H-28}Z" fill="#3886BE" opacity=".1"/><polyline points="${pt.map(q=>q.join(',')).join(' ')}" fill="none" stroke="#3886BE" stroke-width="2.5"/>`;
+ s+=`<path d="M${pt[0][0]},${H-28} L${pt.map(q=>q.join(',')).join(' L')} L${pt[pt.length-1][0]},${H-28}Z" fill="#3886BE" opacity=".1"/><polyline pathLength="1" points="${pt.map(q=>q.join(',')).join(' ')}" fill="none" stroke="#3886BE" stroke-width="2.5"/>`;
  pt.forEach((q,i)=>{s+=`<circle cx="${q[0]}" cy="${q[1]}" r="4" fill="#fff" stroke="#3886BE" stroke-width="2"><title>${ymL(ms[i])}: ${R(v[i])}</title></circle><text x="${q[0]}" y="${H-9}" text-anchor="middle" class="ax">${ymL(ms[i])}</text>`});
  const l=pt[pt.length-1];s+=`<text x="${l[0]}" y="${l[1]-12}" text-anchor="end" class="vl">${fmt(v[v.length-1])}</text>`;
  return`<svg viewBox="0 0 ${W} ${H}" class="ch">${s}</svg><div class="lg"><span><i style="background:#3886BE"></i>${lbl}</span></div>`}
 function cDonut(parts,center,sub){const tot=sum(parts,p=>p[1])||1,r=70,C=2*Math.PI*r;let off=0,s='';
  parts.forEach(([l,v,c])=>{const len=v/tot*C;s+=`<circle cx="100" cy="100" r="${r}" fill="none" stroke="${c}" stroke-width="26" stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-off}" transform="rotate(-90 100 100)"><title>${l}: ${v}</title></circle>`;off+=len});
- return`<div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap"><svg viewBox="0 0 200 200" style="width:180px;flex:none">${s}<text x="100" y="98" text-anchor="middle" style="font:600 26px Poppins;fill:#1f1d1b">${center}</text><text x="100" y="120" text-anchor="middle" class="ax" style="font:11px Poppins;fill:#9a958f">${sub}</text></svg><div style="display:grid;gap:8px;flex:1">${parts.map(([l,v,c])=>`<div class="row" style="justify-content:space-between;font-size:13px"><span><i style="display:inline-block;width:10px;height:10px;background:${c};border-radius:3px 0 3px 0;margin-right:8px"></i>${l}</span><b style="font-weight:600">${v}</b></div>`).join('')}</div></div>`}
+ return`<div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap"><svg class="dnt" viewBox="0 0 200 200" style="width:180px;flex:none">${s}<text x="100" y="98" text-anchor="middle" style="font:600 26px Poppins;fill:#1f1d1b">${center}</text><text x="100" y="120" text-anchor="middle" class="ax" style="font:11px Poppins;fill:#9a958f">${sub}</text></svg><div style="display:grid;gap:8px;flex:1">${parts.map(([l,v,c])=>`<div class="row" style="justify-content:space-between;font-size:13px"><span><i style="display:inline-block;width:10px;height:10px;background:${c};border-radius:3px 0 3px 0;margin-right:8px"></i>${l}</span><b style="font-weight:600">${v}</b></div>`).join('')}</div></div>`}
 
 /* ---------- notificações ---------- */
 function notifs(){const n=[];
@@ -538,12 +545,17 @@ function ficha(id){const i=imv(id),ks=D.contratos.filter(k=>k.im===id),ls=D.lanc
 
 /* ---------- render ---------- */
 const VIEWS={dash:vDash,fin:vFin,imo:vImo,loc:vLoc,pes:vPes,com:vCom,cob:vCob,man:vMan,eq:vEq,doc:vDoc,rel:vRel,cfg:vCfg};
-function render(){if(!can(V.v))V.v=NAV.find(n=>can(n[0]))?.[0]||'dash';
+function anim(r){let i=0;$$('.k,.card,.lc,.al,.dbx',r).forEach(e=>{e.classList.add('an');e.style.animationDelay=Math.min(i++,14)*45+'ms'});$$('tbody tr',r).forEach((e,j)=>{if(j<25){e.classList.add('an');e.style.animationDelay=(120+j*22)+'ms'}});
+ $$('.ch',r).forEach(sv=>{$$('rect',sv).forEach((e,j)=>e.style.animationDelay=(150+j*45)+'ms');$$('circle',sv).forEach((e,j)=>e.style.animationDelay=(700+j*70)+'ms')});$$('.k b',r).forEach(cu)}
+function cu(el){const t=el.textContent,m=t.match(/^(-?)(R\$\s?)?(-?[\d.]+(?:,\d+)?)(%?)$/);if(!m)return;const neg=m[1]==='-',money=!!m[2],pct=m[4]==='%';let v=money?+m[3].replace(/\./g,'').replace(',','.'):+m[3];if(isNaN(v))return;if(neg)v=-v;
+ const dec=pct?(m[3].split('.')[1]||'').length:0,t0=performance.now(),d=900;const f=n=>money?R(n):pct?n.toFixed(dec)+'%':String(Math.round(n));
+ const st=now=>{const p=Math.min(1,(now-t0)/d),e=1-Math.pow(1-p,3);el.textContent=p<1?f(v*e):t;if(p<1)requestAnimationFrame(st)};if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;requestAnimationFrame(st)}
+function render(na){if(!can(V.v))V.v=NAV.find(n=>can(n[0]))?.[0]||'dash';
  $('#nav').innerHTML=NAV.filter(n=>can(n[0])).map(([v,l])=>`<button class="nv${V.v===v?' on':''}" data-a="go" data-v="${v}" title="${NAVD[v]}">${ic(v)}<span>${l}</span></button>`).join('');
  const n=notifs().length,u=me();$('#bell').innerHTML=ic('bell')+(n?`<span class="cnt">${n}</span>`:'');
  $('#usr').innerHTML=`<span class="av" style="width:38px;height:38px;font-size:13px">${esc(u.nome.split(' ').map(x=>x[0]).slice(0,2).join(''))}</span><span style="line-height:1.25"><b style="font-weight:600;font-size:13.5px;display:block">${esc(u.nome)}</b><span class="mu" style="font-size:11.5px">${esc(u.perfil)}</span></span>`;
  $('#unid').textContent=String(D.par.unid||'Matriz').split(',')[0].trim();
- const mn=$('#main');mn.innerHTML=VIEWS[V.v]();mn.style.animation='none';void mn.offsetWidth;mn.style.animation=''}
+ const mn=$('#main');mn.innerHTML=VIEWS[V.v]();if(!na){mn.style.animation='none';void mn.offsetWidth;mn.style.animation='';anim(mn)}}
 function rr(){save();render()}
 
 /* ---------- ações ---------- */
@@ -632,7 +644,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!e
  if(e.target===ov){pend=null;close();return}if(t&&A[t.dataset.a]){if(t.tagName==='DIV'&&t.classList.contains('lc')&&e.target.closest('button'))return;A[t.dataset.a](t)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){pend=null;close()}if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('sel')){e.preventDefault();A.selOpen(e.target)}});
 function onC(c,v,t){if(c==='mes'){V.mes=v;render()}if(c==='de'||c==='ate'){V[c]=v;render()}if(c==='demoMes')demo(t.dataset.id,v)}
-document.addEventListener('input',e=>{const t=e.target,i=t.dataset.i;if(i==='q'){V.q=t.value;const p=t.selectionStart;render();const n=$('#q');if(n){n.focus();n.setSelectionRange(p,p)}}
+document.addEventListener('input',e=>{const t=e.target,i=t.dataset.i;if(i==='q'){V.q=t.value;const p=t.selectionStart;render(1);const n=$('#q');if(n){n.focus();n.setSelectionRange(p,p)}}
  if(i==='conc'){const d=rnd(+t.value-+t.dataset.s),o=$('#cc_'+t.dataset.id);o.innerHTML=t.value===''?'Aguardando extrato':Math.abs(d)<.01?'<span class="up">Conciliado</span>':`<span class="dn">Diferença de ${R(d)}</span>`}
  if(i==='pct'){$('#nv').textContent=R(+t.dataset.v*(1+(+t.value||0)/100))}});
 function ext(v){const u=['','um','dois','três','quatro','cinco','seis','sete','oito','nove','dez','onze','doze','treze','quatorze','quinze','dezesseis','dezessete','dezoito','dezenove'],d=['','','vinte','trinta','quarenta','cinquenta','sessenta','setenta','oitenta','noventa'],c=['','cento','duzentos','trezentos','quatrocentos','quinhentos','seiscentos','setecentos','oitocentos','novecentos'];
