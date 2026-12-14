@@ -28,6 +28,10 @@ button,input,textarea{font:inherit;color:inherit}
 main{padding:8px 4px;flex:1;width:100%;max-width:1500px;animation:up .3s ease}
 footer{padding:18px 24px;font-size:11px;letter-spacing:.18em;color:var(--mut);text-align:center;font-weight:500}
 .ic{flex:none}
+*{scrollbar-width:thin;scrollbar-color:var(--ac) transparent}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--ac);border:3px solid var(--bg);border-radius:8px 0 8px 0}::-webkit-scrollbar-thumb:hover{background:var(--acd)}
+.blk ::-webkit-scrollbar-thumb,.card ::-webkit-scrollbar-thumb,.md ::-webkit-scrollbar-thumb{border-color:var(--card)}::-webkit-scrollbar-corner{background:transparent}
 </style>
 </head>
 <body>
