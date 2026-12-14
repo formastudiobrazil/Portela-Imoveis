@@ -373,7 +373,9 @@ function notifs(){const n=[];
  for(let i=-3;i<=-1;i++){const ym=addM(YM+'-01',i).slice(0,7);D.pessoas.filter(p=>p.tipo==='Proprietário').forEach(p=>{const r=repCalc(p.id,ym);if(!r.rep&&r.liq>0)n.push(['wa',`Repasse pendente · ${p.nome}`,`${ymL(ym)} · ${R(r.liq)}: alertar financeiro`,'fin'])})}
  D.manut.filter(m=>m.status!=='Concluída').forEach(m=>n.push(['',`Manutenção ${m.status.toLowerCase()} · ${(imv(m.im)||{}).cod}`,`${m.desc} · responsável ${(eqp(m.resp)||{}).nome||'a definir'}`,'man']));
  D.leads.filter(l=>l.etapa==='Proposta enviada').forEach(l=>n.push(['ok',`Proposta recebida · ${l.nome}`,`${R(l.valor)} · notificar ${(eqp(l.cor)||{}).nome}`,'com']));
- return n}
+ const L=(D.lidas||{})[D.user]||[];return n.filter(x=>!L.includes(nk(x)))}
+const nk=x=>x[3]+'|'+x[1].replace(/em \d+ dias?(\(s\))?/,'')+'|'+x[2];
+function lida(k){D.lidas=D.lidas||{};const L=D.lidas[D.user]=D.lidas[D.user]||[];k.forEach(x=>{if(!L.includes(x))L.push(x)});if(L.length>400)L.splice(0,L.length-400);save()}
 
 /* ---------- views ---------- */
 function vDash(){const ms=[...Array(6)].map((_,i)=>addM(YM+'-01',i-5).slice(0,7));
@@ -399,7 +401,7 @@ function vDash(){const ms=[...Array(6)].map((_,i)=>addM(YM+'-01',i-5).slice(0,7)
  `<div class="g2"><div class="card"><div class="ct">Receitas x despesas</div>${cBars(ms,ra,da,'Receitas da imobiliária','Despesas pagas')}</div><div class="card"><div class="ct">Evolução do faturamento</div>${cLine(ms,ra,'Faturamento (caixa)')}</div></div>`+
  `<div class="g3"><div class="card"><div class="ct">Fluxo de caixa · saldo ao fim do mês</div>${cLine(ms,sal,'Saldo total em contas')}</div><div class="card"><div class="ct">Ocupação da carteira de locação</div>${cDonut(ocup,(totL?Math.round(ocup[0][1]/totL*100):0)+'%','ocupação')}</div><div class="card"><div class="ct">Evolução da carteira de imóveis</div>${cLine(ms,cart,'Imóveis ativos na carteira',v=>v+' imóveis')}</div></div>`+
  `<div class="card"><div class="ct">Atenção hoje <span class="bd ${nt.length?'wa':'ok'}">${nt.length} alerta(s)</span></div>${nt.slice(0,8).map(alRow).join('')||'<div class="empty">Tudo em dia.</div>'}</div>`}
-const alRow=([t,a,b,v])=>`<div class="al" data-a="go" data-v="${v}"><span class="dot ${t}"></span><div><b>${esc(a)}</b><small>${esc(b)}</small></div></div>`;
+const alRow=x=>{const[t,a,b,v]=x;return`<div class="al" data-a="go" data-v="${v}" data-n="${esc(nk(x))}"><span class="dot ${t}"></span><div><b>${esc(a)}</b><small>${esc(b)}</small></div></div>`};
 
 function vFin(){const s=subv('fin','fluxo');return ph('Financeiro','Fluxo de caixa, contas a pagar e receber, repasses e contas bancárias',s==='rep'||s==='fluxo'||s==='lanc'?mesIn():'')+tabs('fin',[['fluxo','Fluxo de caixa'],['receber','Contas a receber'],['pagar','Contas a pagar'],['lanc','Lançamentos'],['rep','Repasses'],['contas','Contas bancárias']])+({fluxo:vFluxo,receber:()=>vPR('E'),pagar:()=>vPR('S'),lanc:vLanc,rep:vRep,contas:vContas}[s])()}
 function vFluxo(){const m=V.mes,cx=V.reg==='caixa',dt=l=>cx?l.pag:l.comp;
@@ -547,7 +549,7 @@ function rr(){save();render()}
 /* ---------- ações ---------- */
 function popAt(el,html,w){pop.innerHTML=html;pop.classList.add('on');const r=el.getBoundingClientRect(),pw=Math.max(w||r.width,210);pop.style.minWidth=pw+'px';let x=Math.min(r.left,innerWidth-pw-10);pop.style.left=Math.max(10,x)+'px';const below=innerHeight-r.bottom>260||r.top<260;pop.style.top=(below?r.bottom+6:Math.max(10,r.top-6-Math.min(340,pop.offsetHeight)))+'px'}
 const A={
- go:e=>{V.v=e.dataset.v;V.q='';close();$('#sb').classList.remove('on');render();scrollTo(0,0)},
+ go:e=>{if(e.dataset.n)lida([e.dataset.n]);V.v=e.dataset.v;V.q='';close();$('#sb').classList.remove('on');render();scrollTo(0,0)},
  menu:()=>$('#sb').classList.toggle('on'),
  sub:e=>{V.sub[e.dataset.k]=e.dataset.v;V.q='';render()},
  chip:e=>{V.f[e.dataset.k]=e.dataset.v;render()},
@@ -557,7 +559,7 @@ const A={
  ok:()=>{const f=pend;pend=null;close();if(f){f();rr()}},
  selOpen:e=>{curSel=e;const op=SO[e.dataset.f]||[];popAt(e,op.map(([v,l])=>`<div class="po${String(v)===e.dataset.v?' on':''}" data-a="selPick" data-v="${esc(v)}">${esc(l)}</div>`).join(''))},
  selPick:e=>{if(curSel){curSel.dataset.v=e.dataset.v;curSel.textContent=e.textContent}pop.classList.remove('on')},
- bell:e=>{const n=notifs();popAt(e,`<div style="padding:8px 10px 4px" class="ct">Notificações · ${n.length}</div>`+(n.map(x=>`<div class="po">${alRow(x)}</div>`).join('')||'<div class="po mu">Nenhuma notificação</div>'),360);pop.style.left=Math.max(10,e.getBoundingClientRect().right-360)+'px'},
+ bell:e=>{const n=notifs();popAt(e,`<div style="padding:8px 10px 4px" class="ct">Notificações · ${n.length}${n.length?`<span class="po" data-a="lerTudo" style="padding:4px 8px;font-size:11px;color:var(--ac);text-transform:none;letter-spacing:0">Marcar todas como lidas</span>`:''}</div>`+(n.map(x=>`<div class="po">${alRow(x)}</div>`).join('')||'<div class="po mu">Nenhuma notificação</div>'),360);pop.style.left=Math.max(10,e.getBoundingClientRect().right-360)+'px'},
  user:e=>{popAt(e,`<div style="padding:8px 10px 4px" class="ct">Entrar como</div>`+D.equipe.map(u=>`<div class="po${u.id===D.user?' on':''}" data-a="as" data-id="${u.id}">${esc(u.nome)} <span class="mu">· ${esc(u.perfil)}</span></div>`).join('')+`<div class="po" data-a="sair" style="border-top:1px solid var(--ln);margin-top:4px;color:var(--bad);display:flex;gap:8px;align-items:center">${ic('rev',15)} Sair do sistema</div>`)},
  as:e=>{D.user=e.dataset.id;pop.classList.remove('on');log('Acesso','Configurações','Sessão iniciada como '+me().nome);rr();toast('Acesso simulado como '+me().nome+' ('+me().perfil+')')},
  new:e=>{const k=e.dataset.k,pre={};if(k==='pessoas')pre.tipo=e.dataset.tp||'Proprietário';if(k==='lanc'){pre.tp=e.dataset.tp||'S';pre.cat=pre.tp==='E'?'Outras receitas':'Outras despesas';pre.st='previsto';pre.nat='empresa';pre.comp=TD;pre.venc=TD;pre.conta='c1';pre.cc='Administrativo';pre.rec='Não'}
@@ -611,6 +613,7 @@ const A={
  savePar:()=>{const o=readF($('#frm'));Object.assign(D.par,o);log('Parâmetros','Configurações','Parâmetros atualizados');rr();toast('Parâmetros salvos')},
  backup:()=>copy(JSON.stringify(D),'Backup copiado'),
  reset:()=>ask('Restaurar a base de exemplo? Tudo que foi alterado neste navegador será perdido.',()=>{seed();autom();V.v='dash'},'Restaurar'),
+ lerTudo:()=>{lida(notifs().map(nk));pop.classList.remove('on');render();toast('Notificações marcadas como lidas')},
  fltOpen:e=>{const k=e.dataset.k,cur=V.f[k]||FO[k][0];popAt(e,FO[k].map(o=>`<div class="po${o===cur?' on':''}" data-a="fltPick" data-k="${k}" data-v="${esc(o)}">${esc(o)}</div>`).join(''))},
  fltPick:e=>{V.f[e.dataset.k]=e.dataset.v;pop.classList.remove('on');render()},
  mOpen:e=>{curM={el:e,y:+e.dataset.v.slice(0,4)};mDraw()},mY:e=>{curM.y+= +e.dataset.d;mDraw()},
